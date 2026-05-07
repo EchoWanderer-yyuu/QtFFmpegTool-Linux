@@ -1,0 +1,388 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x><y>0</y><width>1200</width><height>780</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>QtFFmpegTool - 桌面媒体工具箱</string>
+  </property>
+
+  <!-- 菜单栏 -->
+  <widget class="QMenuBar" name="menuBar">
+   <property name="geometry">
+    <rect><x>0</x><y>0</y><width>1200</width><height>22</height></rect>
+   </property>
+   <widget class="QMenu" name="menuFile">
+    <property name="title"><string>文件(&amp;F)</string></property>
+    <addaction name="actionAddFiles"/>
+    <addaction name="actionOpenOutput"/>
+    <addaction name="separator"/>
+    <addaction name="actionExit"/>
+   </widget>
+   <widget class="QMenu" name="menuTask">
+    <property name="title"><string>任务(&amp;T)</string></property>
+    <addaction name="actionStart"/>
+    <addaction name="actionCancel"/>
+    <addaction name="actionRemove"/>
+    <addaction name="separator"/>
+    <addaction name="actionClearDone"/>
+   </widget>
+   <widget class="QMenu" name="menuHelp">
+    <property name="title"><string>帮助(&amp;H)</string></property>
+    <addaction name="actionCheckFFmpeg"/>
+   </widget>
+  </widget>
+
+  <!-- 工具栏 -->
+  <widget class="QToolBar" name="mainToolBar">
+   <attribute name="toolBarArea"><enum>TopToolBarArea</enum></attribute>
+  </widget>
+
+  <!-- 中央部件 -->
+  <widget class="QWidget" name="centralWidget">
+   <layout class="QHBoxLayout" name="centralLayout">
+    <item>
+     <widget class="QSplitter" name="mainSplitter">
+      <property name="orientation"><enum>Qt::Horizontal</enum></property>
+      <property name="childrenCollapsible"><bool>false</bool></property>
+
+      <!-- 左侧：任务列表区域 -->
+      <widget class="QGroupBox" name="taskGroupBox">
+       <property name="title"><string>任务队列</string></property>
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Expanding" vsizetype="Expanding"/>
+       </property>
+       <layout class="QVBoxLayout" name="taskGroupLayout">
+        <item>
+         <widget class="QTableView" name="taskTableView">
+          <property name="selectionBehavior"><enum>SelectRows</enum></property>
+          <property name="selectionMode"><enum>SingleSelection</enum></property>
+          <property name="alternatingRowColors"><bool>true</bool></property>
+          <property name="wordWrap"><bool>false</bool></property>
+          <property name="sortingEnabled"><bool>true</bool></property>
+         </widget>
+        </item>
+        <item>
+         <layout class="QHBoxLayout" name="taskButtonLayout">
+          <item>
+           <widget class="QPushButton" name="btnAddFiles">
+            <property name="text"><string>+ 添加文件</string></property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="btnStartTasks">
+            <property name="text"><string>▶ 开始处理</string></property>
+            <property name="enabled"><bool>false</bool></property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="btnCancelTask">
+            <property name="text"><string>✕ 取消任务</string></property>
+            <property name="enabled"><bool>false</bool></property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="btnRemoveTask">
+            <property name="text"><string>- 移除</string></property>
+            <property name="enabled"><bool>false</bool></property>
+           </widget>
+          </item>
+          <item>
+           <spacer name="buttonSpacer">
+            <property name="orientation"><enum>Qt::Horizontal</enum></property>
+            <property name="sizeHint" stdset="0">
+             <size><width>40</width><height>20</height></size>
+            </property>
+           </spacer>
+          </item>
+          <item>
+           <widget class="QPushButton" name="btnClearDone">
+            <property name="text"><string>清空已完成</string></property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+       </layout>
+      </widget>
+
+      <!-- 右侧：Tab 面板 -->
+      <widget class="QTabWidget" name="rightTabs">
+       <property name="maximumWidth"><number>400</number></property>
+       <property name="currentIndex"><number>0</number></property>
+
+       <widget class="QWidget" name="tabSettings">
+        <attribute name="title"><string>⚙ 任务设置</string></attribute>
+        <layout class="QVBoxLayout" name="settingsLayout">
+         <item>
+          <widget class="QLabel" name="labelTaskType">
+           <property name="text"><string>任务类型：</string></property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QComboBox" name="comboTaskType">
+           <item><property name="text"><string>视频转码</string></property></item>
+           <item><property name="text"><string>音频提取</string></property></item>
+           <item><property name="text"><string>格式转换</string></property></item>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="labelCodec">
+           <property name="text"><string>视频编码器：</string></property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QComboBox" name="comboCodec">
+           <item><property name="text"><string>libx264 (H.264)</string></property></item>
+           <item><property name="text"><string>libx265 (H.265/HEVC)</string></property></item>
+           <item><property name="text"><string>libvpx-vp9 (VP9)</string></property></item>
+           <item><property name="text"><string>copy (直接拷贝)</string></property></item>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="labelPreset">
+           <property name="text"><string>编码预设：</string></property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QComboBox" name="comboPreset">
+           <item><property name="text"><string>ultrafast</string></property></item>
+           <item><property name="text"><string>superfast</string></property></item>
+           <item><property name="text"><string>veryfast</string></property></item>
+           <item><property name="text"><string>faster</string></property></item>
+           <item><property name="text"><string>fast</string></property></item>
+           <item><property name="text"><string>medium (推荐)</string></property></item>
+           <item><property name="text"><string>slow</string></property></item>
+           <item><property name="text"><string>slower</string></property></item>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="labelCRF">
+           <property name="text"><string>画质 CRF (0-51, 越小越好)：</string></property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QSlider" name="sliderCRF">
+           <property name="minimum"><number>0</number></property>
+           <property name="maximum"><number>51</number></property>
+           <property name="value"><number>23</number></property>
+           <property name="orientation"><enum>Qt::Horizontal</enum></property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="labelCRFValue">
+           <property name="text"><string>23</string></property>
+           <property name="alignment"><set>AlignCenter</set></property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="labelScale">
+           <property name="text"><string>分辨率缩放（留空为原始）：</string></property>
+          </widget>
+         </item>
+         <item>
+          <layout class="QHBoxLayout" name="scaleLayout">
+           <item>
+            <widget class="QSpinBox" name="spinScaleW">
+             <property name="minimum"><number>0</number></property>
+             <property name="maximum"><number>7680</number></property>
+             <property name="specialValueText"><string>原始</string></property>
+             <property name="prefix"><string>W: </string></property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="labelX">
+             <property name="text"><string>x</string></property>
+             <property name="alignment"><set>AlignCenter</set></property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QSpinBox" name="spinScaleH">
+             <property name="minimum"><number>0</number></property>
+             <property name="maximum"><number>4320</number></property>
+             <property name="specialValueText"><string>原始</string></property>
+             <property name="prefix"><string>H: </string></property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <widget class="QLabel" name="labelAudioCodec">
+           <property name="text"><string>音频编码器：</string></property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QComboBox" name="comboAudioCodec">
+           <item><property name="text"><string>aac</string></property></item>
+           <item><property name="text"><string>libmp3lame (MP3)</string></property></item>
+           <item><property name="text"><string>libopus</string></property></item>
+           <item><property name="text"><string>copy (保留原音轨)</string></property></item>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="labelBitrate">
+           <property name="text"><string>音频比特率：</string></property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QComboBox" name="comboAudioBitrate">
+           <item><property name="text"><string>128k</string></property></item>
+           <item><property name="text"><string>192k (推荐)</string></property></item>
+           <item><property name="text"><string>256k</string></property></item>
+           <item><property name="text"><string>320k</string></property></item>
+          </widget>
+         </item>
+         <item>
+          <spacer name="settingsSpacer">
+           <property name="orientation"><enum>Qt::Vertical</enum></property>
+           <property name="sizeHint" stdset="0">
+            <size><width>20</width><height>40</height></size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
+       </widget>
+
+       <widget class="QWidget" name="tabHistory">
+        <attribute name="title"><string>📋 历史记录</string></attribute>
+        <layout class="QVBoxLayout" name="historyLayout">
+         <item>
+          <widget class="QTableWidget" name="historyTable">
+           <property name="columnCount"><number>4</number></property>
+           <attribute name="headerVisible"><bool>true</bool></attribute>
+           <column>
+            <property name="text"><string>时间</string></property>
+           </column>
+           <column>
+            <property name="text"><string>任务名</string></property>
+           </column>
+           <column>
+            <property name="text"><string>状态</string></property>
+           </column>
+           <column>
+            <property name="text"><string>耗时</string></property>
+           </column>
+          </widget>
+         </item>
+         <item>
+          <layout class="QHBoxLayout" name="historyBtnLayout">
+           <item>
+            <widget class="QPushButton" name="btnRefreshHistory">
+             <property name="text"><string>刷新</string></property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="btnClearHistory">
+             <property name="text"><string>清空历史</string></property>
+            </widget>
+           </item>
+           <item>
+            <spacer name="historySpacer">
+             <property name="orientation"><enum>Qt::Horizontal</enum></property>
+             <property name="sizeHint" stdset="0">
+              <size><width>40</width><height>20</height></size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </item>
+        </layout>
+       </widget>
+
+       <widget class="QWidget" name="tabPreview">
+        <attribute name="title"><string>视频预览</string></attribute>
+        <layout class="QVBoxLayout" name="previewLayout">
+         <item>
+          <widget class="QLabel" name="labelPreviewInfo">
+           <property name="text"><string>选择文件后可预览视频帧</string></property>
+           <property name="alignment"><set>AlignCenter</set></property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="previewFrame">
+           <property name="minimumSize">
+            <size><width>320</width><height>240</height></size>
+           </property>
+           <property name="frameShape"><enum>QFrame::StyledPanel</enum></property>
+           <property name="frameShadow"><enum>QFrame::Sunken</enum></property>
+           <property name="alignment"><set>AlignCenter</set></property>
+           <property name="text"><string>预览区域</string></property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QSlider" name="previewSeekSlider">
+           <property name="orientation"><enum>Qt::Horizontal</enum></property>
+           <property name="enabled"><bool>false</bool></property>
+          </widget>
+         </item>
+         <item>
+          <layout class="QHBoxLayout" name="previewBtnLayout">
+           <item>
+            <widget class="QPushButton" name="btnPreviewPlay">
+             <property name="text"><string>播放</string></property>
+             <property name="enabled"><bool>false</bool></property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="btnPreviewStop">
+             <property name="text"><string>停止</string></property>
+             <property name="enabled"><bool>false</bool></property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="btnCaptureFrame">
+             <property name="text"><string>截取帧</string></property>
+             <property name="enabled"><bool>false</bool></property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+        </layout>
+       </widget>
+
+      </widget>
+     </widget>
+    </item>
+   </layout>
+  </widget>
+
+  <!-- 状态栏 -->
+  <widget class="QStatusBar" name="statusBar"/>
+
+  <!-- Actions -->
+  <action name="actionAddFiles">
+   <property name="text"><string>添加文件...</string></property>
+   <property name="shortcut"><string>Ctrl+O</string></property>
+  </action>
+  <action name="actionOpenOutput">
+   <property name="text"><string>打开输出目录</string></property>
+   <property name="shortcut"><string>Ctrl+D</string></property>
+  </action>
+  <action name="actionExit">
+   <property name="text"><string>退出</string></property>
+   <property name="shortcut"><string>Ctrl+Q</string></property>
+  </action>
+  <action name="actionStart">
+   <property name="text"><string>开始处理</string></property>
+   <property name="shortcut"><string>Ctrl+Return</string></property>
+  </action>
+  <action name="actionCancel">
+   <property name="text"><string>取消任务</string></property>
+   <property name="shortcut"><string>Escape</string></property>
+  </action>
+  <action name="actionRemove">
+   <property name="text"><string>移除任务</string></property>
+  </action>
+  <action name="actionClearDone">
+   <property name="text"><string>清空已完成</string></property>
+  </action>
+  <action name="actionCheckFFmpeg">
+   <property name="text"><string>检查 FFmpeg</string></property>
+  </action>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
